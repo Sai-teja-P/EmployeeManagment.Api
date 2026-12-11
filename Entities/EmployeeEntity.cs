@@ -8,6 +8,7 @@ namespace EmployeeManagementApi;
 public class EmployeeEntity
 {
     // EF Core discovers mapped properties named Id or <EntityClassName>Id as primary keys by convention. Therefore, [Key] is not required here.
+    [DatabaseGenerated(DatabaseGeneratedOption.None)]//EF core will geneeate identy keys for primary key Id or "<EntitiyClassName>Id" 
     public int Id { get; set; }
 
     [Required] 

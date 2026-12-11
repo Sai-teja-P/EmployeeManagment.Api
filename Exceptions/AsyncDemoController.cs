@@ -49,12 +49,12 @@ public class AsyncDemoController : ControllerBase
         // Stop Stopwatch.
         stopwatch.Stop();
         // Return employee, department and elapsed milliseconds.
-            return Ok(new
-            {
-                Employee = employeeDetails,
-                Department = departmentDetails,
-                ElapsedMilliseconds = stopwatch.ElapsedMilliseconds
-            });
+        return Ok(new
+        {
+            Employee = employeeDetails,
+            Department = departmentDetails,
+            ElapsedMilliseconds = stopwatch.ElapsedMilliseconds
+        });
     }
 
     [HttpGet("concurrent")]
@@ -82,3 +82,22 @@ public class AsyncDemoController : ControllerBase
         });
     }
 }
+
+// [ApiController]
+// [Route("db-demo")]
+// public class DbDemoController : ControllerBase
+// {
+//     private readonly EmployeeDbContext _dbContext;
+//     public DbDemoController(EmployeeDbContext dbContext)
+//     {
+//         _dbContext = dbContext;
+//     }
+
+//     [HttpGet("info")]
+//     public async Task<IActionResult> GetDBInfoAsync()
+//     {
+//         //Since this is for temporary demo purpose, i am not using any interfaces or svc or repo layers.
+//         bool canConnect = await _dbContext.Database.CanConnectAsync();
+//         return Ok(new { CanConnect = canConnect, provider = _dbContext.Database.ProviderName });
+//     }
+// }

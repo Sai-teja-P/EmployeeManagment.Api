@@ -120,3 +120,4 @@
 /Users/saiteja/Projects/EmployeeManagment.Api/bin/Debug/net10.0/tr/Microsoft.CodeAnalysis.Workspaces.MSBuild.resources.dll
 /Users/saiteja/Projects/EmployeeManagment.Api/bin/Debug/net10.0/zh-Hans/Microsoft.CodeAnalysis.Workspaces.MSBuild.resources.dll
 /Users/saiteja/Projects/EmployeeManagment.Api/bin/Debug/net10.0/zh-Hant/Microsoft.CodeAnalysis.Workspaces.MSBuild.resources.dll
+/Users/saiteja/Projects/EmployeeManagment.Api/obj/Debug/net10.0/EmployeeManagment.Api.sourcelink.json

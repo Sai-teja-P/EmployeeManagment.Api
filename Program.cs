@@ -1,25 +1,12 @@
+using Microsoft.EntityFrameworkCore;
+
 namespace EmployeeManagementApi;
 
 class Program
 {
     public static void Main(string[] args)
     {
-
-        var builder = WebApplication.CreateBuilder(args);
-
-        // Add services to the container.
-        // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-        builder.Services.AddOpenApi();
-        builder.Services.AddControllers();
-
-        //the below line is equivalent to : builder.Services.AddSingleton<IExceptionHandler, GlobalExceptionHandler>();
-        builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
-        builder.Services.AddProblemDetails();
-
-        builder.Services.AddScoped<IEmployeeService, EmployeeService>();
-        builder.Services.AddSingleton<IEmployeeRepository, EmployeeRepository>();
-
-        var app = builder.Build();
+        WebApplication app = GetWebAppWithRegisteredSvc(args);
 
         // Configure the HTTP request pipeline.
         if (app.Environment.IsDevelopment())
@@ -53,6 +40,13 @@ class Program
             return Results.Ok(jsonObj);
         });
 
+        app.MapGet("/db-demo/info", async (EmployeeDbContext dbContext) =>
+        {
+            //Since this is for temporary demo purpose, i am not using any interfaces or svc or repo layers.
+            bool canConnect = await dbContext.Database.CanConnectAsync();
+            return Results.Ok(new { CanConnect = canConnect, provider = dbContext.Database.ProviderName });
+        });
+
         // app.MapGet("/test-exception", () =>
         // {
         //     throw new InvalidOperationException("Simulated internal application failure.");
@@ -74,6 +68,41 @@ class Program
         #endregion Routing
 
         app.Run();
+    }
+
+    private static WebApplication GetWebAppWithRegisteredSvc(string[] args)
+    {
+        WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
+
+        // Add services to the container.
+        // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
+        builder.Services.AddOpenApi();
+        //This is to enable Container based REST APIs
+        builder.Services.AddControllers();
+
+        //the below line is equivalent to : builder.Services.AddSingleton<IExceptionHandler, GlobalExceptionHandler>();
+        builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+        //This helps to return ProblemDetails object in the response body for unhandled exceptions. 
+        //This is a standard format for error responses in REST APIs. 50x and 40x is converted to ProblemDetails object and returned in the response body. 
+        builder.Services.AddProblemDetails();
+
+        //This is to register the EmployeeService and EmployeeRepository with the DI container.
+        builder.Services.AddScoped<IEmployeeService, EmployeeService>();
+        builder.Services.AddScoped<IEmployeeRepository, EmployeeRepository>();
+
+        string conStr = GetConnectionString("EmployeeDb", builder);
+        builder.Services.AddDbContext<EmployeeDbContext>(options => options.UseNpgsql(conStr));
+        return builder.Build();
+    }
+
+    private static string GetConnectionString(string conStrName, WebApplicationBuilder builder)
+    {
+        string? conStr = builder.Configuration.GetConnectionString(conStrName);
+        if (string.IsNullOrWhiteSpace(conStr))
+        {
+            throw new InvalidOperationException($"Connection string '{conStrName}' not found.");
+        }
+        return conStr;
     }
 }
 //lsof -nP -iTCP:5210 -sTCP:LISTEN
